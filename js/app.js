@@ -11,9 +11,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const systemTheme = window.matchMedia('(prefers-color-scheme: light)');
-  systemTheme.addEventListener('change', (e) => {
-    if (!localStorage.getItem('refract_theme')) {
-      RefractUI.applyTheme(e.matches ? 'light' : 'dark');
+  systemTheme.addEventListener('change', () => {
+    if (RefractState.theme === 'system') {
+      RefractUI.applyTheme('system');
     }
   });
 });

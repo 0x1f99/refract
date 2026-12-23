@@ -10,6 +10,18 @@
     <meta name="color-scheme" content="dark light" />
     <title>Refract</title>
 
+    <script>
+      (function () {
+        var choice = 'system';
+        try {
+          choice = JSON.parse(localStorage.getItem('refract_theme')) || 'system';
+        } catch (error) {}
+        if (choice === 'system') {
+          choice = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        document.documentElement.setAttribute('data-theme', choice);
+      })();
+    </script>
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/layout.css" />
     <link rel="stylesheet" href="css/components.css" />
@@ -62,7 +74,7 @@
 
       .toggle input:checked ~ .toggle-thumb {
         transform: translateX(16px);
-        background: white;
+        background: var(--on-accent);
       }
 
       .toggle input:checked + .toggle-track {
@@ -146,14 +158,15 @@
             <svg class="brand-svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
               <path
                 d="M8 2L14 8L8 14"
-                stroke="white"
+                stroke="currentColor"
                 stroke-width="2.5"
                 stroke-linecap="round"
                 stroke-linejoin="round"
               />
               <path
                 d="M2 5L7 8L2 11"
-                stroke="rgba(255,255,255,0.6)"
+                stroke="currentColor"
+                opacity="0.6"
                 stroke-width="1.5"
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -253,23 +266,76 @@
             </svg>
           </button>
 
-          <button
-            id="theme-btn"
-            class="btn btn-ghost btn-icon tooltip"
-            title="Toggle theme"
-            data-tip="Toggle theme"
-            aria-label="Toggle color theme"
-          >
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <circle cx="8" cy="8" r="3.5" stroke="currentColor" stroke-width="1.5" />
-              <path
-                d="M8 2V1M8 15v-1M2 8H1M15 8h-1M4.05 4.05l-.7-.7M12.65 12.65l-.7-.7M4.05 11.95l-.7.7M12.65 3.35l-.7.7"
+          <div class="theme-switch" role="group" aria-label="Color theme">
+            <button
+              type="button"
+              class="theme-option"
+              data-theme-choice="system"
+              aria-label="System theme"
+              title="System theme"
+              aria-pressed="false"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
                 stroke="currentColor"
                 stroke-width="1.5"
                 stroke-linecap="round"
-              />
-            </svg>
-          </button>
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="2" y="3" width="12" height="8" rx="1.5" />
+                <path d="M5.5 13.5h5M8 11v2.5" />
+              </svg></button
+            ><button
+              type="button"
+              class="theme-option"
+              data-theme-choice="light"
+              aria-label="Light theme"
+              title="Light theme"
+              aria-pressed="false"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="8" cy="8" r="3" />
+                <path
+                  d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"
+                />
+              </svg></button
+            ><button
+              type="button"
+              class="theme-option"
+              data-theme-choice="dark"
+              aria-label="Dark theme"
+              title="Dark theme"
+              aria-pressed="false"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M13.5 9.5A5.8 5.8 0 0 1 6.5 2.5a5.8 5.8 0 1 0 7 7z" />
+              </svg>
+            </button>
+          </div>
 
           <button
             id="settings-btn"
@@ -428,17 +494,17 @@
 
           <div class="examples-bar" id="examples-bar" aria-label="Example workflows">
             <span class="examples-label">Examples</span>
-            <button class="example-btn" data-example="hex-escape">Hello -> Hex Escape</button>
-            <button class="example-btn" data-example="hex">Hello -> Hex</button>
-            <button class="example-btn" data-example="base64">Text -> Base64</button>
-            <button class="example-btn" data-example="base64-decode">Base64 -> Text</button>
+            <button class="example-btn" data-example="hex-escape">Hello to Hex Escape</button>
+            <button class="example-btn" data-example="hex">Hello to Hex</button>
+            <button class="example-btn" data-example="base64">Text to Base64</button>
+            <button class="example-btn" data-example="base64-decode">Base64 to Text</button>
             <button class="example-btn" data-example="url-decode">URL Decode</button>
             <button class="example-btn" data-example="unicode-decode">
-              Unicode Escape -> Text
+              Unicode Escape to Text
             </button>
             <button class="example-btn" data-example="json-format">JSON Format</button>
             <button class="example-btn" data-example="sha256">SHA-256 Hash</button>
-            <button class="example-btn" data-example="binary">Text -> Binary</button>
+            <button class="example-btn" data-example="binary">Text to Binary</button>
             <button class="example-btn" data-example="html-encode">HTML Encode</button>
           </div>
 
@@ -730,28 +796,13 @@
 
       <footer class="status-bar" role="contentinfo">
         <span class="status-item">
-          <svg
-            width="10"
-            height="10"
-            viewBox="0 0 10 10"
-            fill="var(--text-success)"
-            aria-hidden="true"
-          >
-            <circle cx="5" cy="5" r="3.5" />
-          </svg>
           <span id="status-pipeline">No pipeline</span>
         </span>
         <span class="status-sep" aria-hidden="true">|</span>
         <span class="status-item" id="status-time"></span>
         <div class="status-right">
           <span>
-            <svg
-              width="10"
-              height="10"
-              viewBox="0 0 10 10"
-              fill="var(--text-success)"
-              aria-hidden="true"
-            >
+            <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true">
               <path d="M5 1L2 2.5v3C2 7.5 3.3 8.9 5 9.5 6.7 8.9 8 7.5 8 5.5v-3L5 1z" />
             </svg>
             Local only

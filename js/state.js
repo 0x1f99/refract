@@ -3,7 +3,7 @@
 const STORAGE_KEY_PREFIX = 'refract_';
 
 const State = {
-  theme: 'dark',
+  theme: 'system',
   pipeline: [],
   favorites: new Set(),
   recentOps: [],
@@ -18,7 +18,7 @@ const State = {
   processingTime: null,
 
   init() {
-    const savedTheme = this.load('theme') || 'dark';
+    const savedTheme = this.load('theme') || 'system';
     const savedFavs = this.load('favorites') || [];
     const savedRecent = this.load('recent_ops') || [];
     const savedRecipes = this.load('recipes') || [];

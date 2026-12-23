@@ -49,15 +49,24 @@ const UI = {
     };
   },
 
-  applyTheme(theme) {
-    document.documentElement.setAttribute('data-theme', theme);
-    RefractState.setTheme(theme);
-    const btn = document.getElementById('theme-btn');
-    if (btn) btn.title = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+  applyTheme(choice) {
+    const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+    const resolved = choice === 'system' ? (prefersLight ? 'light' : 'dark') : choice;
+    document.documentElement.setAttribute('data-theme', resolved);
+    RefractState.setTheme(choice);
+    this.syncThemeSwitches();
   },
 
-  toggleTheme() {
-    this.applyTheme(RefractState.theme === 'dark' ? 'light' : 'dark');
+  syncThemeSwitches() {
+    document.querySelectorAll('[data-theme-choice]').forEach((button) => {
+      const pressed = button.dataset.themeChoice === RefractState.theme;
+      button.setAttribute('aria-pressed', String(pressed));
+    });
+  },
+
+  cycleTheme() {
+    const order = ['system', 'light', 'dark'];
+    this.applyTheme(order[(order.indexOf(RefractState.theme) + 1) % order.length]);
   },
 
   showWelcome() {
@@ -586,7 +595,10 @@ const UI = {
       });
     });
 
-    document.getElementById('theme-btn')?.addEventListener('click', () => this.toggleTheme());
+    document.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-theme-choice]');
+      if (button) this.applyTheme(button.dataset.themeChoice);
+    });
     document.getElementById('clear-all-btn')?.addEventListener('click', () => this.clearAll());
     document.getElementById('swap-btn')?.addEventListener('click', () => this.swapInputOutput());
     document.getElementById('copy-output-btn')?.addEventListener('click', () => this.copyOutput());
@@ -906,7 +918,7 @@ const UI = {
         icon: 'T',
         desc: 'Switch color theme',
         keywords: ['theme', 'dark', 'light'],
-        action: () => this.toggleTheme(),
+        action: () => this.cycleTheme(),
       },
       {
         name: 'Toggle Word Wrap',
@@ -1139,10 +1151,7 @@ const UI = {
           <div>
             <div class="settings-row-label">Color theme</div>
           </div>
-          <select class="op-config-select" id="setting-theme" style="width:auto;">
-            <option value="dark" ${RefractState.theme === 'dark' ? 'selected' : ''}>Dark</option>
-            <option value="light" ${RefractState.theme === 'light' ? 'selected' : ''}>Light</option>
-          </select>
+          <div class="theme-switch" role="group" aria-label="Color theme"><button type="button" class="theme-option" data-theme-choice="system" aria-label="System theme" title="System theme" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="8" rx="1.5"/><path d="M5.5 13.5h5M8 11v2.5"/></svg></button><button type="button" class="theme-option" data-theme-choice="light" aria-label="Light theme" title="Light theme" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/></svg></button><button type="button" class="theme-option" data-theme-choice="dark" aria-label="Dark theme" title="Dark theme" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.5A5.8 5.8 0 0 1 6.5 2.5a5.8 5.8 0 1 0 7 7z"/></svg></button></div>
         </div>
         <div class="settings-row">
           <div>
@@ -1196,9 +1205,7 @@ const UI = {
       </div>
     `;
 
-    document.getElementById('setting-theme')?.addEventListener('change', (e) => {
-      this.applyTheme(e.target.value);
-    });
+    this.syncThemeSwitches();
 
     document.getElementById('setting-wordwrap')?.addEventListener('change', (e) => {
       RefractState.setWordWrap(e.target.checked);

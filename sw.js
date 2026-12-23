@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'refract-v1';
+const CACHE_NAME = 'refract-v2';
 const ASSETS = [
   './',
   './index.html',
